@@ -1,0 +1,7 @@
+{
+  "name": "inertia-rails-skills",
+  "description": "Architecture patterns and anti-pattern correction for Rails + Inertia.js applications (React, Vue, Svelte).",
+  "version": "0.1.0",
+  "author": { "name": "Svyatoslav Kryukov" },
+  "license": "MIT"
+}
