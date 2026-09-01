@@ -1,11 +1,10 @@
 ---
 name: inertia-rails-forms
 description: >-
-  Full-stack form handling for Inertia Rails: create, edit, delete, multi-step wizard, and file upload
-  forms with validation errors and progress tracking. React examples inline; Vue and Svelte equivalents
-  in references. Use when building any form, handling file uploads, multi-step forms, client-side validation,
-  or wiring form submission to Rails controllers. NEVER react-hook-form. Use `<Form>` for simple forms,
-  useForm for dynamic/programmatic control.
+  Full-stack form handling for Inertia Rails. Use when building any form, handling file uploads,
+  multi-step wizards, client-side validation, Precognition (real-time server validation), or wiring
+  form submission to Rails controllers. Use `<Form>` for simple forms, useForm for
+  dynamic/programmatic control.
 ---
 
 # Inertia Rails Forms
@@ -19,12 +18,15 @@ Full-stack form handling for Inertia.js + Rails.
   of form data — `<Form>` handles the submission; `useState` handles the UI.
 - **Multi-step wizard, dynamic fields (add/remove inputs), or form data
   shared with sibling components (e.g., live preview panel)?** → `useForm` hook
+- **Real-time (as-you-type / on-blur) validation against server rules?** → Precognition:
+  `validate(field)` from `<Form>` render props, or `useForm(...).withPrecognition(...)` —
+  see "Real-Time Validation" below
 - **Tempted by react-hook-form?** → Don't. Inertia's `<Form>` already handles CSRF
   tokens, redirect following, error mapping from Rails, processing state, file upload
   detection, and history state. react-hook-form would duplicate or fight all of this.
 
 **When NOT to use `<Form>` or `useForm`:**
-- **Data lookups** — not a form submission. Use `router.get` with debounce + `preserveState`, or raw `fetch` for **large datasets**
+- **Data lookups** — not a form submission. Use `router.get` with debounce + `preserveState`, or `useHttp` (v3) for non-navigating lookups (autocomplete, availability) — never raw `fetch` (see "Non-navigating forms" below)
 - **Inline single-field edits without navigation** – `router.patch` directly, or `useForm` if you need error display on the field
 
 **NEVER:**
@@ -182,6 +184,16 @@ export default function CreateUser() {
 Use `useForm` only for multi-step wizards, dynamic add/remove fields, or
 form data shared with sibling components.
 
+**Optimistic submissions (v3):** both `<Form>` and `useForm` submit options accept
+`optimistic: (props) => partialProps` — the patch is applied to page props instantly
+and rolled back automatically on failure. See the `inertia-rails-pages` skill
+("Optimistic Updates") for the pattern; NEVER hand-roll it with `useState` + `onError`.
+
+**Non-navigating forms (v3):** when a submission should NOT visit a page (availability
+checks, inline async actions returning JSON), use `useHttp` instead of `useForm` — same
+form-state API (`data`, `errors`, `processing`) plus `response` with the parsed JSON;
+throws `HttpError` on 422. Don't reach for `fetch`.
+
 **MANDATORY — READ ENTIRE FILE** when using `useForm` hook, `transform`,
 `errorBag`, `resetOnSuccess`, multi-step forms, or client-side validation
 with `setError`:
@@ -191,6 +203,50 @@ patterns, and client-side validation.
 
 **Do NOT load** `advanced-forms.md` when using `<Form>` component for simple
 create/edit forms — the examples above are sufficient.
+
+## Real-Time Validation (Precognition)
+
+Server-driven field validation without duplicating rules client-side
+(inertia_rails 3.18+). The form helper sends the data with a `Precognition: true`
+header; the controller runs the real validations and responds with the result
+(422 + errors, or 204 if valid) — without executing side effects. NEVER add
+zod/react-hook-form for this.
+
+```tsx
+<Form method="post" action="/users">
+  {({ errors, invalid, validate, validating }) => (
+    <>
+      <input name="email" onChange={() => validate('email')} />
+      {invalid('email') && <span className="error">{errors.email}</span>}
+      {validating && <span>Checking…</span>}
+      <button type="submit">Create</button>
+    </>
+  )}
+</Form>
+```
+
+Server side — one line in the SAME action, before any side effects:
+
+```ruby
+def create
+  @user = User.new(user_params)
+  precognition!(@user) # halts here on validation requests; no-op otherwise
+
+  if @user.save # ... normal action continues
+```
+
+`useForm` version: `useForm({...}).withPrecognition('post', '/users')` adds
+`validate`/`invalid`/`valid`/`touched`/`validating` to the form instance.
+
+**Precognition vs `useHttp`:** validating fields of a form you're about to submit →
+Precognition. Standalone lookups returning data (autocomplete options, search) →
+`useHttp`.
+
+**MANDATORY — READ ENTIRE FILE** when adding real-time/as-you-type validation:
+[`references/precognition.md`](references/precognition.md) (~180 lines) — server setup
+(`precognition!` vs `precognition`, form objects, side-effect placement,
+`precognition_prevent_writes`), full client API, the `transform` gotcha, wire
+protocol, troubleshooting.
 
 ## File Uploads
 
@@ -256,6 +312,9 @@ All examples above use React syntax. For Vue 3 or Svelte equivalents:
 | Checkbox sends `"on"` | No explicit `value` | Add `value="1"` to checkbox inputs |
 | Form submits twice in dev | React StrictMode double-invocation | Normal in development — StrictMode remounts components. Only fires once in production |
 | Used `useForm` for file upload with preview | `onChange` + `useState` mistaken for "programmatic data manipulation" | `<Form>` + `useState` for preview UI. `useForm` is only needed when form *submission data* must live in React state (multi-step, dynamic add/remove fields). File preview is local UI state, not form data |
+| `validate('email')` sends requests but errors never appear | Action has no `precognition!` call — server runs the full action | Add `precognition!(@user)` before side effects (`references/precognition.md`) |
+| `InertiaRails::DoublePrecognitionError` | Two precognition calls in one action | One call per action — combine models into a form object with a single `valid?` |
+| `validate('name')` finds no value when using `transform` | Lookup happens on the transformed data structure | Dotted input names (`name="user.name"`) or `useForm().withPrecognition()` |
 
 ## Related Skills
 - **Server-side PRG & errors** → `inertia-rails-controllers` (redirect_back, to_hash, flash)

@@ -1,10 +1,9 @@
 ---
 name: shadcn-vue-inertia
 description: >-
-  shadcn-vue component integration for Inertia Rails Vue 3 (NOT Nuxt): forms, dialogs, tables, toasts, dark mode,
-  and more. Use when building UI with shadcn-vue components in an Inertia + Vue app or adapting shadcn-vue
+  shadcn-vue component integration for Inertia Rails Vue 3 (NOT Nuxt): forms, dialogs, tables, toasts,
+  dark mode. Use when building UI with shadcn-vue components in an Inertia + Vue app or adapting shadcn-vue
   examples from Nuxt. Wire shadcn-vue inputs to Inertia Form via name attribute and #default scoped slot.
-  Flash toasts require Rails flash_keys initializer config.
 ---
 
 # shadcn-vue for Inertia Rails

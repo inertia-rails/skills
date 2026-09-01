@@ -1,12 +1,13 @@
 ---
 name: inertia-rails-testing
 description: >-
-  Testing Inertia Rails responses with RSpec and Minitest: component assertions, prop matching, flash verification,
-  deferred props, and partial reload helpers. Use when writing controller specs, request specs, or integration tests
-  for Inertia pages. ALWAYS use matchers (render_component, have_props, have_flash), NOT direct access
-  (inertia.component, inertia.props). CRITICAL: after POST/PATCH/DELETE with redirect, MUST call follow_redirect!
-  before asserting flash or props — without it you're asserting against the 302, not the Inertia page.
-  Setup: require 'inertia_rails/rspec'.
+  Use whenever writing or adding tests, specs, or test coverage for ANY controller, page, or feature
+  in a Rails app that uses Inertia — request specs, controller specs, integration tests, RSpec or
+  Minitest. Covers component assertions (render_component), prop matching, flash verification,
+  deferred props, and partial reload helpers. CRITICAL: after POST/PATCH/DELETE with redirect, MUST
+  call follow_redirect! before asserting flash or props — without it you're asserting against the
+  302, not the Inertia page. Props deserialize with STRING keys. have_props/have_flash compare with
+  plain equality — for structural assertions use inertia.props with standard RSpec matchers.
 ---
 
 # Inertia Rails Testing
@@ -15,7 +16,7 @@ Testing patterns for Inertia responses with RSpec and Minitest.
 
 **For each controller action, verify:**
 - **Correct component** → `render_component('users/index')`
-- **Expected props** → `have_props(users: satisfy { ... })`
+- **Expected props** → `have_props(key: value)` for exact `==`, or `have_props { |props| ... }` for structural checks
 - **No leaked data** → `have_no_prop(:secret)`
 - **Flash messages** → `follow_redirect!` then `have_flash(notice: '...')`
 - **Deferred props** → `have_deferred_props(:analytics)`
@@ -51,13 +52,16 @@ require 'inertia_rails/rspec'
 direct property access (`inertia.component`, `inertia.props[:key]`):
 
 ```ruby
-# BAD — direct property access:
-# expect(inertia.component).to eq('users/index')
-# expect(inertia.props[:users].length).to eq(3)
+# BAD — matchers DON'T nest. have_props compares with plain ==, so a nested
+# matcher (satisfy/hash_including/anything) silently fails to match:
+# expect(inertia).to have_props(users: satisfy { |u| u.length == 3 })
 
-# GOOD — use matchers:
+# GOOD — render_component + exact prop values via the matcher; structural
+# checks via the block form, or assert on inertia.props with standard matchers:
 expect(inertia).to render_component('users/index')
-expect(inertia).to have_props(users: satisfy { |u| u.length == 3 })
+expect(inertia).to have_props(active_tab: 'all')                  # plain == match
+expect(inertia).to have_props { |props| props['users'].length == 3 }
+expect(inertia.props['users']).to all(include('id', 'name'))
 ```
 
 ```ruby
@@ -74,7 +78,7 @@ it 'returns validation errors on failure' do
   post users_path, params: { user: { name: '' } }
 
   follow_redirect!
-  expect(inertia).to have_props(errors: hash_including('name' => anything))
+  expect(inertia.props['errors']).to include('name')
 end
 ```
 
@@ -88,9 +92,7 @@ it 'includes shared auth data' do
   sign_in(user)
   get dashboard_path
 
-  expect(inertia).to have_props(
-    auth: hash_including(user: hash_including(id: user.id))
-  )
+  expect(inertia.props.dig('auth', 'user', 'id')).to eq(user.id)
 end
 ```
 
@@ -98,7 +100,7 @@ end
 it 'excludes auth data for unauthenticated users' do
   get dashboard_path
 
-  expect(inertia).to have_props(auth: hash_including(user: nil))
+  expect(inertia.props.dig('auth', 'user')).to be_nil
 end
 ```
 
@@ -146,7 +148,7 @@ end
 ### NEVER Test These
 
 - **Inertia framework behavior** — don't test that `<Form>` sends CSRF tokens or that `router.visit` works. Test YOUR controller logic.
-- **Exact prop structure** — use `have_props(users: satisfy { ... })`, not deep equality on full JSON. Brittle tests break when you add a column.
+- **Exact prop structure** — assert specific keys via `have_props { |props| ... }` or `inertia.props`, not deep equality on full JSON. Brittle tests break when you add a column.
 - **Flash without `follow_redirect!`** — after POST/PATCH/DELETE with redirect, you MUST `follow_redirect!` before asserting flash or props. Without it you're asserting against the 302, not the page.
 - **Deferred prop values on initial load** — deferred props are `nil` in the initial response because they're fetched in a separate request after page render. Use `have_deferred_props(:key)` to verify they're registered, or `inertia_load_deferred_props` to resolve them in tests.
 - **Mocked Inertia responses** — use `type: :request` specs that exercise the full stack. `type: :controller` specs with `assigns` don't work because Inertia uses a custom render pipeline that only executes in the full request cycle.

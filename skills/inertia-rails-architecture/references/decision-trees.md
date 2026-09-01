@@ -6,7 +6,7 @@ Quick flowcharts for common Inertia.js + Rails decisions.
 
 ```
 Is this data specific to this page?
-├── YES → Controller prop (render inertia: props: { ... })
+├── YES → Controller prop (render inertia: { ... })
 │   └── Is it expensive to compute?
 │       ├── >500ms → InertiaRails.defer { ... }
 │       ├── <100ms → Regular prop (defer overhead not worth it)
@@ -27,7 +27,7 @@ Is this a form submission (create/update/delete)?
     ├── Need real-time updates?
     │   ├── Core feature (chat, live feed)? → ActionCable + router.reload
     │   └── MVP/prototype or no ActionCable yet? → usePoll(interval, { only: [...] })
-    ├── Need optimistic UI? → useState for optimistic + router.post with onError rollback
+    ├── Need optimistic UI? → optimistic: callback on router/useForm/<Form> (v3, auto-rollback)
     └── Need search/filter? → router.visit with query params (preserveState)
 ```
 

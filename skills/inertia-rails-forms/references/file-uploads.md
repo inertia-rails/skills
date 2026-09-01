@@ -18,6 +18,12 @@ File upload handling for Inertia.js + Rails with Active Storage.
 
 Inertia auto-detects file inputs and switches to `multipart/form-data`.
 
+> **PATCH/PUT uploads work directly on Rails.** `<Form method="patch">` and
+> `form.patch(url)` send multipart bodies fine — Rack parses multipart on any
+> HTTP method. The "use POST + `_method` spoofing for uploads" advice found in
+> general Inertia docs is a **PHP/Laravel limitation** (PHP only populates
+> `$_FILES` on POST) and does NOT apply to Rails. Don't cargo-cult it.
+
 ```tsx
 <Form method="post" action="/avatars">
   {({ progress, processing }) => (

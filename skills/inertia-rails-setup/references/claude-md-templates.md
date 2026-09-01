@@ -77,3 +77,24 @@ Assemble these blocks based on the **final** stack (detected + installed).
 ```markdown
 - **Architecture**: Server owns routing, data, and auth. [React/Vue/Svelte] renders only. See `inertia-rails-architecture` for the decision matrix.
 ```
+
+## Always-on guardrails (ALWAYS include, verbatim)
+
+Append this block after the stack lines. These one-line anti-pattern rules are
+intentionally duplicated from the skills — they must be in context even when the model
+doesn't invoke a skill (benchmark-confirmed: on tasks that don't look framework-specific,
+the matching skill is frequently never pulled). Adapt the framework word (React/Vue/Svelte)
+and drop a line only if that feature is genuinely absent from the stack.
+
+```markdown
+## Inertia Rails guardrails (always apply)
+
+- **Expensive query reused across requests?** → `InertiaRails.cache(key, expires_in:) { ... }` (3.21+), NOT a hand-rolled `Rails.cache.fetch` in the controller. Per-request slow data that needn't block first paint → `InertiaRails.defer { ... }`.
+- **External redirect (Stripe/OAuth)?** → `inertia_location(url)`, NEVER `redirect_to` (302 can't be followed cross-origin by the client).
+- **Form submission?** → Inertia `<Form>` / `useForm`, NEVER react-hook-form/zod/fetch/axios. Non-navigating request (availability check, autocomplete)? → `useHttp` (v3), not fetch.
+- **Optimistic UI (likes/toggles)?** → `optimistic:` callback on `router`/`useForm`/`<Form>` (v3, auto-rollback), NEVER a `useState` shadow copy.
+- **Infinite scroll?** → `InertiaRails.scroll` + `<InfiniteScroll>`, NEVER a client-side JSON endpoint.
+- **Validation errors?** → `errors.to_hash(true)` (keyed by field), NEVER `errors.full_messages`.
+- **Page data?** → controller props, NEVER `useEffect` + `fetch`. Instance variables are NOT auto-passed — use `render inertia: { key: value }`.
+- **Tests?** → `inertia_rails/rspec` matchers (`render_component`, `have_props`, `have_flash`); after a redirecting mutation, `follow_redirect!` before asserting flash/props.
+```

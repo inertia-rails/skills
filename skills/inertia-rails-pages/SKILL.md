@@ -1,8 +1,8 @@
 ---
 name: inertia-rails-pages
 description: >-
-  Page components, persistent layouts, Link/router navigation, Head, Deferred, WhenVisible, InfiniteScroll,
-  and URL-driven state for Inertia Rails. React examples inline; Vue and Svelte equivalents in references.
+  Page components, persistent layouts, Link/router navigation, Deferred, WhenVisible, InfiniteScroll,
+  and URL-driven state for Inertia Rails.
   Use when building pages, adding navigation, implementing persistent layouts, infinite scroll, lazy-loaded
   sections, or working with client-side Inertia APIs (router.reload, router.replaceProp, prefetching).
 ---
@@ -20,7 +20,7 @@ Page components, layouts, navigation, and client-side APIs.
 **NEVER:**
 - Parse `window.location.search` or use `useSearchParams` — derive URL state from controller props
 - Use `useState`/`useEffect` to sync URL ↔ React state — the controller passes URL-derived data as props; the component just reads them
-- Pass arguments to `<Deferred>` render function — `{(data) => ...}` does NOT work; child reads via `usePage()`
+- Expect the deferred DATA as a `<Deferred>` render-function argument — `{(data) => ...}` does NOT work; the render function receives only `{ reloading }` slot state (v3.3+); child reads the data via `usePage()`
 - Access `usePage().props.flash` — flash is top-level: `usePage().flash`
 - Wrap layout in JSX return for persistence — use `Page.layout = ...` or global layout inside createInertiaApp's resolve callback
 
@@ -116,6 +116,35 @@ These are shortcuts to `router.replace()` with `preserveScroll` and
 (toggling a modal, incrementing a counter) — no server round-trip. Use `router.reload`
 when you need fresh data from the server (updated records, recalculated stats).
 
+### Optimistic Updates (v3) — `optimistic:` option
+
+For instant feedback on mutations (likes, toggles, reorders), pass an `optimistic`
+callback to `router.*`/`useForm`/`<Form>`. It receives current page props and returns
+a partial props patch applied immediately; **Inertia rolls it back automatically if
+the request fails** — no hand-rolled `useState` shadow copy, no manual rollback:
+
+```tsx
+router.post(`/posts/${post.id}/like`, {}, {
+  optimistic: (props) => ({
+    post: { ...props.post, liked: true, likes_count: props.post.likes_count + 1 },
+  }),
+  preserveScroll: true,
+})
+```
+
+**NEVER** hand-roll optimistic UI with `useState` + `onError` rollback — that's the
+pre-v3 pattern; it desyncs from props on concurrent visits.
+
+### More v3 Client APIs
+
+| API | Use for |
+|-----|---------|
+| `usePoll(ms, reloadOptions?)` | Polling partial reloads; auto-throttles in background tabs |
+| `useRemember(state, key?)` | State that survives history back/forward (form drafts, filters) |
+| `setLayoutProps(...)` / `resetLayoutProps()` | Update persistent-layout props from a page (e.g. breadcrumbs, title) without prop drilling |
+| `{ instant: true }` visit option | Navigate immediately, rendering cached page data while the request is in flight |
+| `router.cancelAll()` | Cancel all in-flight visits (v3 rename; per-visit `cancel()` still exists) |
+
 ## URL-Driven State (Dialogs, Tabs, Filters)
 
 URL state = server state = props. **ALWAYS implement both sides:**
@@ -207,8 +236,9 @@ flash mistake. Flash config is in `inertia-rails-controllers`; toast UI is in `s
 ## `<Deferred>` Component
 
 Renders fallback until deferred props arrive. Children can be plain `ReactNode`
-or `() => ReactNode` render function. Either way, the child reads the deferred
-prop from page props via `usePage()` — the render function receives **no arguments**.
+or a render function receiving `{ reloading }` slot state (v3.3+). Either way, the
+child reads the deferred prop from page props via `usePage()` — the render function
+does **not** receive the data.
 
 ```tsx
 import { Deferred } from '@inertiajs/react'
@@ -224,13 +254,28 @@ export default function Dashboard({ basic_stats }: Props) {
   )
 }
 
-// Also valid — render function (no args, child still reads from usePage):
+// Also valid — render function receives { reloading } slot state (v3.3+),
+// child still reads the DATA from usePage:
 // <Deferred data="stats" fallback={<Spinner />}>
-//   {() => <Stats />}
+//   {({ reloading }) => <Stats className={reloading ? 'opacity-50' : ''} />}
 // </Deferred>
 
-// BAD — render function does NOT receive data as argument:
+// BAD — render function does NOT receive the deferred data as argument:
 // <Deferred data="stats">{(data) => <Stats data={data} />}</Deferred>
+```
+
+**`rescue` slot (3.21.2+ / v3.3):** if the server defers with
+`InertiaRails.defer(rescue: true) { ... }` and the block raises, the page still
+renders and `<Deferred>` shows the `rescue` slot instead of crashing:
+
+```tsx
+<Deferred
+  data="analytics"
+  fallback={<Spinner />}
+  rescue={<p>Analytics is unavailable right now.</p>}
+>
+  <AnalyticsPanel />
+</Deferred>
 ```
 
 ## `<InfiniteScroll>` Component
@@ -271,7 +316,7 @@ import { WhenVisible } from '@inertiajs/react'
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | Layout remounts on every navigation | Wrapping layout in JSX return instead of `Page.layout` | Use persistent layout |
-| `Deferred` children never render | Render function expects args `{(data) => ...}` | Render function receives NO arguments — use `{() => <Child />}` or plain `<Child />`. Child reads prop via `usePage()` |
+| `Deferred` children never render | Render function expects the data as arg `{(data) => ...}` | Render function receives only `{ reloading }` slot state — use plain `<Child />` or `{({ reloading }) => <Child />}`. Child reads the prop via `usePage()` |
 | Flash is `undefined` | Accessing `usePage().props.flash` | Flash is top-level: `usePage().flash`, not inside `props` |
 | URL state lost on navigation | Parsing `window.location` in useEffect | Derive from props — controller reads `params` and passes as prop |
 | `WhenVisible` never triggers | Element not in viewport or prop name wrong | `data` must match a prop name the controller provides on partial reload |

@@ -112,7 +112,7 @@ render inertia: {
 # Chat / live feed — new messages appended via partial reload
 # update existing ones by id
 render inertia: {
-  messages: InertiaRails.merge(match_on: 'id')) { @messages.as_json(only: [:id, :body, :created_at]) },
+  messages: InertiaRails.merge(match_on: 'id') { @messages.as_json(only: [:id, :body, :created_at]) },
 }
 
 # Nested data
@@ -250,14 +250,12 @@ render inertia: {
     @comments.as_json(only: [:id, :post_id, :body])
   },
 
-  # Optional + merge — only fetched on demand, appends to existing data
-  activity_log: InertiaRails.optional(merge: true) {
-    @activities.as_json
-  },
+  # NOTE: optional/always do NOT support merge — only defer/merge/scroll do.
+  # To append on-demand data, use defer(merge:) above or a plain InertiaRails.merge.
 }
 ```
 
-The `merge: true` flag works on `defer`, `optional`, and `always`. It tells
-Inertia to append results to the existing client-side array on partial reloads
-instead of replacing it — the same behaviour as `InertiaRails.merge`, but
-combined with another prop type.
+The `merge: true` flag works on `defer` (and is intrinsic to `merge`/`scroll`).
+It tells Inertia to append results to the existing client-side array on partial
+reloads instead of replacing it. It does NOT work on `optional` or `always` —
+those prop types ignore `merge:` silently, so the prop replaces rather than appends.

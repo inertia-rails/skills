@@ -17,7 +17,7 @@ Detect stack, offer recommended deps, generate CLAUDE.md configuration.
 **NEVER:**
 - Run setup without `inertia_rails` gem in Gemfile — all skills assume it exists. If missing, tell the user to install it first.
 - Overwrite existing `## Inertia Rails Stack` in CLAUDE.md without reading it — the user may have manual customizations. Replace only the auto-generated block.
-- Add `@/` resolve aliases to `vite.config.ts` — `vite-plugin-ruby` already provides them. Only add to `tsconfig.json`.
+- Add `@/` resolve aliases to `vite.config.ts` — the Vite integration already provides them (`vite-plugin-ruby` for vite_ruby, `rails-vite-plugin` for rails_vite). Only add to `tsconfig.json`.
 - Recommend `alba-inertia` if the project uses `jbuilder` AND the user hasn't expressed interest in switching — suggest it, but don't push. You CAN still suggest it if the project has `blueprinter` (alba is a direct upgrade path).
 - Generate CLAUDE.md blocks for skills the user doesn't have installed — saying "alba-inertia skill does NOT apply" is correct; saying "use alba-inertia" when the gem is absent is wrong.
 
@@ -35,6 +35,8 @@ Read `Gemfile` (NOT `Gemfile.lock`) and `package.json` and check for:
 | `alba` + `typelizer` gems (no `alba-inertia`) | Alba serialization without convention rendering |
 | `pagy` gem | Pagy pagination |
 | `kaminari` gem | Kaminari pagination |
+| `vite_rails`/`vite_ruby` gem (+ `vite-plugin-ruby` in package.json) | vite_ruby integration — frontend root `app/frontend` |
+| `rails_vite` gem (+ `rails-vite-plugin` in package.json) | rails_vite integration — frontend root `app/javascript` (the inertia-rails generator default) |
 | `rspec-rails` gem | RSpec testing |
 | `js-routes` gem | Typed frontend path helpers |
 | `devise` gem | Devise authentication |
@@ -78,7 +80,9 @@ Post-install scaffolding per dep:
    ```ruby
    # config/initializers/typelizer.rb
    Typelizer.configure do |config|
-     config.output_dir = Rails.root.join("app/frontend/types/generated")
+     # Frontend root depends on the Vite integration — keep only the line that matches:
+     config.output_dir = Rails.root.join("app/javascript/types/generated")  # rails_vite
+     # config.output_dir = Rails.root.join("app/frontend/types/generated") # vite_ruby
    end
    ```
 2. **js-routes** — run `rails generate js_routes` if the generator exists
@@ -91,7 +95,9 @@ Post-install scaffolding per dep:
 ## Step 4: Generate CLAUDE.md
 
 Find or create `CLAUDE.md` in the project root. If `## Inertia Rails Stack`
-exists, replace it (up to next `##` or EOF). Otherwise, append.
+exists, replace it AND the `## Inertia Rails guardrails` block that follows — the
+two are generated together as one unit, so replace through the end of the
+guardrails block (or EOF). Otherwise, append.
 
 **MANDATORY — READ ENTIRE FILE** before assembling the CLAUDE.md block:
 [`references/claude-md-templates.md`](references/claude-md-templates.md) (~90 lines) — all
@@ -100,13 +106,20 @@ authorization). Pick one block per category based on the detected stack.
 
 **Do NOT load** the templates file until Step 4 — Steps 1-3 determine which blocks to use.
 
+**ALWAYS include the "Always-on guardrails" block** (in the templates file) verbatim,
+regardless of stack. These are the highest-value, one-line anti-pattern rules. They are
+deliberately duplicated from the skills: benchmark data shows the model frequently does
+NOT invoke a skill on tasks that don't *look* framework-specific (e.g. "add caching",
+"write specs"), so the rule never reaches it — but an inlined rule in CLAUDE.md is always
+in context. Skills carry the depth; these guardrails are the always-on floor.
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| `npx shadcn@latest init` fails with "No framework detected" | Missing or misconfigured `vite.config.ts` | Ensure `vite-plugin-ruby` is configured and `tailwindcss` is in `package.json` before running init |
-| Typelizer generates types in wrong directory | Missing or wrong `output_dir` in initializer | Add `config/initializers/typelizer.rb` with `config.output_dir = Rails.root.join("app/frontend/types/generated")` |
-| `@/` imports not resolving | Aliases added to `vite.config.ts` instead of `tsconfig.json` | `vite-plugin-ruby` handles Vite aliases — only `tsconfig.json` needs `@/` paths for TypeScript |
+| `npx shadcn@latest init` fails with "No framework detected" | Missing or misconfigured `vite.config.ts` | Ensure your Vite integration (`vite-plugin-ruby` or `rails-vite-plugin`) is configured and `tailwindcss` is in `package.json` before running init |
+| Typelizer generates types in wrong directory | Missing or wrong `output_dir` in initializer | Set `config.output_dir` to your frontend root + `/types/generated` (vite_ruby → `app/frontend`, rails_vite → `app/javascript`) |
+| `@/` imports not resolving | Aliases added to `vite.config.ts` instead of `tsconfig.json` | The Vite integration (`vite-plugin-ruby`/`rails-vite-plugin`) handles Vite aliases — only `tsconfig.json` needs `@/` paths for TypeScript |
 | CLAUDE.md has conflicting instructions | Multiple `## Inertia Rails Stack` sections | Delete duplicates — only one auto-generated block should exist |
 | Skills reference `alba-inertia` but it's not installed | Setup wasn't run, or alba wasn't selected | Re-run setup; CLAUDE.md should say "alba-inertia skill does NOT apply" if gem is absent |
 | `js_routes:generate` fails | `js-routes` gem installed but generator not yet run | Run `rails generate js_routes` first to create the config file, then `rails js_routes:generate` |

@@ -1,10 +1,9 @@
 ---
 name: shadcn-inertia
 description: >-
-  shadcn/ui component integration for Inertia Rails React (NOT Next.js): forms, dialogs, tables, toasts, dark mode,
-  command palette, and more. Use when building UI with shadcn/ui components in an Inertia app or adapting shadcn
-  examples from Next.js. NEVER react-hook-form/zod — wire shadcn inputs to Inertia Form via name attribute. Flash
-  toasts require Rails flash_keys initializer config.
+  shadcn/ui component integration for Inertia Rails React (NOT Next.js): forms, dialogs, tables, toasts,
+  dark mode, command palette. Use when building UI with shadcn/ui components in an Inertia app or adapting
+  shadcn examples from Next.js. Wire shadcn inputs to Inertia Form via name attribute.
 ---
 
 # shadcn/ui for Inertia Rails

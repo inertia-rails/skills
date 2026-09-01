@@ -3,9 +3,10 @@ name: inertia-rails-architecture
 description: >-
   Server-driven architecture patterns for Inertia Rails + React. Load this FIRST when building any Inertia page
   or feature — it routes to the right skill. Decision matrix for data loading, forms, navigation, state management.
-  NEVER useEffect+fetch, NEVER redirect_to for external URLs (use inertia_location), NEVER react-hook-form
+  NEVER useEffect+fetch, NEVER redirect_to for external URLs (use inertia_location), NEVER react-hook-form/zod
   (use Form component). MUST invoke when adding pages, models with views, CRUD, or displaying data in an
-  Inertia Rails app. ALWAYS `render inertia: { key: value }` to pass data — `@ivars` are NOT auto-passed as props.
+  Inertia Rails app. ALWAYS `render inertia: { key: value }` to pass data — `@ivars` are NOT auto-passed as
+  props (only alba-inertia does that).
 ---
 
 # Inertia Rails Architecture
@@ -34,7 +35,10 @@ There is no client-side router, no global state store, no API layer.
 | Form submission | `<Form>` component | fetch/axios + useState |
 | Navigate between pages | `<Link>` / `router.visit` | react-router / window.location |
 | Refresh specific data | `router.reload({ only: [...] })` | React Query / SWR |
+| Non-navigating request (availability check, autocomplete, async action) | `useHttp` (v3) — form-like state + `response`, no page visit | fetch/axios + useState |
 | Expensive server data | `InertiaRails.defer` | useEffect + loading state |
+| Expensive data reused across requests | `InertiaRails.cache` (3.21+) | Hand-rolled Rails.cache.fetch in controller |
+| Optimistic UI (likes, toggles) | `optimistic:` callback on `router`/`useForm`/`<Form>` (v3) | useState shadow copy + manual rollback |
 | Infinite scroll | `InertiaRails.scroll` + `<InfiniteScroll>` | Client-side pagination |
 | Stable reference data | `InertiaRails.once` | Cache in React state |
 | Real-time updates (core) | ActionCable + `router.reload` | Polling with setInterval |
@@ -49,7 +53,7 @@ There is no client-side router, no global state store, no API layer.
 |---|--------|------|-----|
 | 1 | CRITICAL | Never useEffect+fetch for page data | Inertia re-renders the full component on navigation; a useEffect fetch creates a second data lifecycle that drifts from props and causes stale UI |
 | 2 | CRITICAL | Never check auth client-side | Auth state in React can be spoofed; server-side checks are the only real gate. Client-side "guards" give false security |
-| 3 | CRITICAL | Use `<Form>`, not fetch/axios | `<Form>` handles CSRF, redirect-following, error mapping, file detection, and history state — fetch duplicates or breaks all of this |
+| 3 | CRITICAL | Use `<Form>`, not fetch/axios | `<Form>` handles CSRF, redirect-following, error mapping, file detection, and history state — fetch duplicates or breaks all of this. For requests that should NOT navigate (validation checks, async actions), use `useHttp` (v3), still not fetch |
 | 4 | HIGH | Use `<Link>` and `router`, not `<a>` or window.location | `<a>` triggers a full page reload, destroying all React state and layout persistence |
 | 5 | HIGH | Use partial reloads, not React Query/SWR | React Query adds a second cache layer that conflicts with Inertia's page-based caching and versioning |
 | 5b | HIGH | Use `usePoll` only for MVPs; prefer ActionCable for production real-time | `usePoll` is convenient but wastes bandwidth — every interval hits the server even when nothing changed. ActionCable pushes only on actual changes |
@@ -84,6 +88,12 @@ each pattern in the decision matrix above.
 [`references/decision-trees.md`](references/decision-trees.md) (~70 lines) — flowcharts
 for choosing between prop types, navigation methods, and data strategies.
 
+**MANDATORY — READ ENTIRE FILE** when upgrading `@inertiajs/*` 2.x → 3.x or when
+code (or your own suggestion) smells like a v2 workaround (axios interceptors,
+useState-based optimistic UI, setInterval polling):
+[`references/v3-migration.md`](references/v3-migration.md) (~40 lines) — breaking
+changes and v2-workaround → v3-API replacement table.
+
 **Do NOT load** references for quick questions about a single pattern already
 covered in the decision matrix above.
 
@@ -94,5 +104,5 @@ Not everything belongs in Inertia's request cycle. Use a traditional API endpoin
 | Signal | Why | Example |
 |--------|-----|---------|
 | Non-browser consumer | Inertia's JSON envelope (component, props, url, version) is designed for the frontend adapter — other consumers can't use it | Mobile API, CLI tools, payment webhooks |
-| Large-dataset search | Dataset is too big to load as a prop; each input needs per-keystroke server filtering. Use raw fetch for the search, let Inertia handle post-selection side effects via props. | City/address autocomplete, postal code lookup |
+| Large-dataset search | Dataset is too big to load as a prop; each input needs per-keystroke server filtering. Use `useHttp` (v3) for the lookup — it gives form-like state (`data`, `processing`, `response`) without a page visit; let Inertia handle post-selection side effects via props. Raw fetch only on Inertia v2. | City/address autocomplete, postal code lookup, username availability |
 | Binary/streaming response | Inertia can only deliver JSON props. Use a separate route with a standard download response. | PDF/CSV export, file downloads |

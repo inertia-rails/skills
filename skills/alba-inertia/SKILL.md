@@ -80,7 +80,7 @@ class UsersIndexResource < ApplicationResource
 
   typelize :string
   attribute :search do |obj, _|
-    obj.params.dig(:filters, :search)
+    params.dig(:filters, :search)
   end
 end
 ```
@@ -154,6 +154,7 @@ attribute :stats, inertia: :defer           # InertiaRails.defer
 has_many :users, inertia: :optional         # InertiaRails.optional
 has_many :countries, inertia: :once         # InertiaRails.once
 has_many :items, inertia: { merge: true }   # InertiaRails.merge
+has_many :feed, inertia: :scroll            # InertiaRails.scroll (auto-detects pagy/kaminari)
 attribute :csrf, inertia: { always: true }  # InertiaRails.always
 ```
 

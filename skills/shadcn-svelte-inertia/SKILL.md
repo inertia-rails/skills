@@ -2,9 +2,9 @@
 name: shadcn-svelte-inertia
 description: >-
   shadcn-svelte (bits-ui) component integration for Inertia Rails Svelte (NOT SvelteKit): forms, dialogs,
-  tables, toasts, dark mode, and more. Use when building UI with shadcn-svelte components in an Inertia +
+  tables, toasts, dark mode. Use when building UI with shadcn-svelte components in an Inertia +
   Svelte app or adapting shadcn-svelte examples from SvelteKit. Wire shadcn-svelte inputs to Inertia Form
-  via name attribute and {#snippet} syntax. Flash toasts require Rails flash_keys initializer config.
+  via name attribute and {#snippet} syntax.
 ---
 
 # shadcn-svelte for Inertia Rails
