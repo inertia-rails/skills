@@ -36,6 +36,15 @@ Claude's training data contains outdated or wrong patterns for the Inertia Rails
 npx skills add inertia-rails/skills
 ```
 
+### Via Rails Hyperdrive
+
+The repo is also published as a [rails-hyperdrive](https://github.com/rails-hyperdrive/rails-hyperdrive) companion gem. Skills install only into apps that bundle `inertia_rails` (>= 3.17); the `alba-inertia` skill additionally requires the `alba-inertia` gem:
+
+```bash
+bundle add rails-hyperdrive rails-hyperdrive-inertia --group=development
+bin/rails hyperdrive:init
+```
+
 ## Stack
 
 - Rails 8+ with inertia-rails 3.17+

@@ -1,0 +1,10 @@
+gems:
+  - inertia_rails: ">= 3.17"
+# Gated on alba-inertia, not plain alba: the skill teaches the Alba::Inertia
+# convention rendering only that gem provides (and it depends on alba).
+skills:
+  alba-inertia:
+    gems:
+      all:
+        - inertia_rails: ">= 3.17"
+        - alba-inertia
