@@ -158,7 +158,7 @@ has_many :feed, inertia: :scroll            # InertiaRails.scroll (auto-detects 
 attribute :csrf, inertia: { always: true }  # InertiaRails.always
 ```
 
-**MANDATORY — READ ENTIRE FILE** when using grouped defer, merge with `match_on`,
+Read this file when using grouped defer, merge with `match_on`,
 scroll props, or combining multiple options:
 [`references/prop-options.md`](references/prop-options.md) (~60 lines) — full syntax
 for all `inertia:` option variants and `inertia_prop` alternative syntax.
