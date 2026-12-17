@@ -95,9 +95,10 @@ Post-install scaffolding per dep:
 ## Step 4: Generate CLAUDE.md
 
 Find or create `CLAUDE.md` in the project root. If `## Inertia Rails Stack`
-exists, replace it AND the `## Inertia Rails guardrails` block that follows — the
-two are generated together as one unit, so replace through the end of the
-guardrails block (or EOF). Otherwise, append.
+exists, read it and the `## Inertia Rails guardrails` block that follows first —
+the two are generated together as one unit. Replace the lines the templates
+generate, through the end of the guardrails block (or EOF), and keep anything
+the user added or edited by hand. Otherwise, append.
 
 Read this file before assembling the CLAUDE.md block:
 [`references/claude-md-templates.md`](references/claude-md-templates.md) (~90 lines) — all
