@@ -148,7 +148,7 @@ Use `<Link>` or `use:inertia` (not `<a>`) for row links to preserve SPA navigati
 Flash config (`flash_keys`) is in `inertia-rails-controllers`. Flash access
 (`$page.flash`) is in `inertia-rails-pages`. This section covers **toast UI wiring only**.
 
-**MANDATORY — READ ENTIRE FILE** when implementing flash-based toasts with Sonner:
+Read this file when implementing flash-based toasts with Sonner:
 [`references/flash-toast.md`](references/flash-toast.md) (~80 lines) — full flash
 watcher and svelte-sonner integration. **Do NOT load** if only reading flash values without toast UI.
 

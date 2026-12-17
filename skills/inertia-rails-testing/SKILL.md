@@ -170,7 +170,7 @@ inertia.deferred_props  # => { default: [:analytics], slow: [:report] }
 
 ## References
 
-**MANDATORY — READ ENTIRE FILE** when writing Minitest tests (not RSpec):
+Read this file when writing Minitest tests (not RSpec):
 [`references/minitest.md`](references/minitest.md) (~40 lines) — Minitest assertions
 equivalent to the RSpec matchers above.
 

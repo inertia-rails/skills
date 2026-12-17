@@ -337,17 +337,17 @@ All examples above use React syntax. For Vue 3 or Svelte equivalents:
 - **Vue 3**: [`references/vue.md`](references/vue.md) — `defineProps`, `usePage()` composable, scoped slots for `<Deferred>`/`<WhenVisible>`/`<InfiniteScroll>`, `defineOptions({ layout })` for persistent layouts
 - **Svelte**: [`references/svelte.md`](references/svelte.md) — `$props()`, `$page` store, `{#snippet}` syntax for `<Deferred>`/`<WhenVisible>`/`<InfiniteScroll>`, `<svelte:head>` instead of `<Head>`, module script layout export
 
-**MANDATORY — READ THE MATCHING FILE** when the project uses Vue or Svelte. The concepts and NEVER rules above apply to all frameworks, but code syntax differs.
+Read the matching file when the project uses Vue or Svelte. The concepts and NEVER rules above apply to all frameworks, but code syntax differs.
 
 ## References
 
-**MANDATORY — READ ENTIRE FILE** when implementing event callbacks (`onBefore`,
+Read this file when implementing event callbacks (`onBefore`,
 `onStart`, `onProgress`, `onFinish`, `onCancel`), client-side flash, or scroll
 management:
 [`references/navigation.md`](references/navigation.md) (~200 lines) — full callback
 API, `router.flash()`, scroll regions, and history encryption.
 
-**MANDATORY — READ ENTIRE FILE** when implementing nested layouts, conditional
+Read this file when implementing nested layouts, conditional
 layouts, or layout-level data sharing:
 [`references/layouts.md`](references/layouts.md) (~180 lines) — nested layout patterns,
 layout props, and default layout configuration.

@@ -194,7 +194,7 @@ checks, inline async actions returning JSON), use `useHttp` instead of `useForm`
 form-state API (`data`, `errors`, `processing`) plus `response` with the parsed JSON;
 throws `HttpError` on 422. Don't reach for `fetch`.
 
-**MANDATORY — READ ENTIRE FILE** when using `useForm` hook, `transform`,
+Read this file when using `useForm` hook, `transform`,
 `errorBag`, `resetOnSuccess`, multi-step forms, or client-side validation
 with `setError`:
 [`references/advanced-forms.md`](references/advanced-forms.md) (~330 lines) — full
@@ -242,7 +242,7 @@ def create
 Precognition. Standalone lookups returning data (autocomplete options, search) →
 `useHttp`.
 
-**MANDATORY — READ ENTIRE FILE** when adding real-time/as-you-type validation:
+Read this file when adding real-time/as-you-type validation:
 [`references/precognition.md`](references/precognition.md) (~180 lines) — server setup
 (`precognition!` vs `precognition`, form objects, side-effect placement,
 `precognition_prevent_writes`), full client API, the `transform` gotcha, wire
@@ -297,7 +297,7 @@ All examples above use React syntax. For Vue 3 or Svelte equivalents:
 - **Vue 3**: [`references/vue.md`](references/vue.md) — `<Form>` with `#default` scoped slot, `useForm` returns reactive proxy (`form.email` not `setData`), `v-model` binding
 - **Svelte**: [`references/svelte.md`](references/svelte.md) — `<Form>` with `{#snippet}` syntax, `useForm` returns Writable store (`$form.email`), `bind:value`, ref exposes methods only (not reactive state)
 
-**MANDATORY — READ THE MATCHING FILE** when the project uses Vue or Svelte.
+Read the matching file when the project uses Vue or Svelte.
 
 ## Troubleshooting
 
@@ -321,7 +321,7 @@ All examples above use React syntax. For Vue 3 or Svelte equivalents:
 - **shadcn inputs** → `shadcn-inertia` (Input/Select adaptation, toast UI)
 - **Page props typing** → `inertia-rails-typescript` (`type Props` not `interface`, TS2344)
 
-**MANDATORY — READ ENTIRE FILE** when handling file uploads with image preview,
+Read this file when handling file uploads with image preview,
 Active Storage, or direct uploads:
 [`references/file-uploads.md`](references/file-uploads.md) (~200 lines) — image preview
 with `<Form>`, Active Storage integration, direct upload setup, multiple files,

@@ -99,7 +99,7 @@ exists, replace it AND the `## Inertia Rails guardrails` block that follows — 
 two are generated together as one unit, so replace through the end of the
 guardrails block (or EOF). Otherwise, append.
 
-**MANDATORY — READ ENTIRE FILE** before assembling the CLAUDE.md block:
+Read this file before assembling the CLAUDE.md block:
 [`references/claude-md-templates.md`](references/claude-md-templates.md) (~90 lines) — all
 template blocks for each stack variant (serialization, UI, pagination, testing, routing,
 authorization). Pick one block per category based on the detected stack.

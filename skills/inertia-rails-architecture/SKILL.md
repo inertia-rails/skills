@@ -80,15 +80,15 @@ Common workflows span multiple skills — load all listed for complete coverage:
 
 ## References
 
-**MANDATORY — READ ENTIRE FILE** before building a new Inertia page or feature:
+Read this file before building a new Inertia page or feature:
 [`references/AGENTS.md`](references/AGENTS.md) (~430 lines) — full-stack examples for
 each pattern in the decision matrix above.
 
-**MANDATORY — READ ENTIRE FILE** when unsure which Inertia pattern to use:
+Read this file when unsure which Inertia pattern to use:
 [`references/decision-trees.md`](references/decision-trees.md) (~70 lines) — flowcharts
 for choosing between prop types, navigation methods, and data strategies.
 
-**MANDATORY — READ ENTIRE FILE** when upgrading `@inertiajs/*` 2.x → 3.x or when
+Read this file when upgrading `@inertiajs/*` 2.x → 3.x or when
 code (or your own suggestion) smells like a v2 workaround (axios interceptors,
 useState-based optimistic UI, setInterval polling):
 [`references/v3-migration.md`](references/v3-migration.md) (~40 lines) — breaking

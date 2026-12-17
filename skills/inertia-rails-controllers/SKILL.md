@@ -254,7 +254,7 @@ Setup + client wiring: `inertia-rails-forms` → `references/precognition.md`.
 Pass permissions as per-resource `can` hash — frontend controls visibility,
 server enforces access. See `inertia-rails-controllers` + `inertia-rails-pages` skills.
 
-**MANDATORY — READ ENTIRE FILE** when implementing authorization props:
+Read this file when implementing authorization props:
 [`references/authorization.md`](references/authorization.md) (~40 lines) — full-stack
 `can` pattern with Action Policy/Pundit/CanCanCan examples.
 
@@ -329,7 +329,7 @@ See [`references/configuration.md`](references/configuration.md) for all
 
 ## References
 
-**MANDATORY — READ ENTIRE FILE** when using advanced prop types (`merge`,
+Read this file when using advanced prop types (`merge`,
 `scroll`, `deep_merge`) or combining multiple prop options:
 [`references/prop-types.md`](references/prop-types.md) (~180 lines) — detailed behavior,
 edge cases, and combination rules for all prop types.
